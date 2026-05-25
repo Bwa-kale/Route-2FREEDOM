@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>$100K Mission</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@300;400;500&family=Syne:wght@700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#0a0a0f;color:#e8e8f0;font-family:'DM Mono','Courier New',monospace;min-height:100vh;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-track{background:#0a0a0f;}
+::-webkit-scrollbar-thumb{background:#2a2a3f;border-radius:2px;}
+.header{background:linear-gradient(135deg,#0d0d1a 0%,#111128 100%);border-bottom:1px solid #1a1a2e;padding:20px 20px 0;}
+.header-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:14px;}
+.title{font-family:'Syne',sans-serif;font-size:22px;font-weight:800;color:#fff;letter-spacing:-0.5px;}
+.subtitle{font-size:10px;color:#4a4a6a;letter-spacing:2px;margin-top:2px;}
+.target-label{font-size:11px;color:#4a4a6a;margin-bottom:2px;text-align:right;}
+.target-date{font-size:13px;color:#00E5FF;font-weight:500;}
+.progress-labels{display:flex;justify-content:space-between;font-size:10px;color:#4a4a6a;margin-bottom:6px;}
+.progress-bar{height:6px;background:#1a1a2e;border-radius:3px;overflow:hidden;}
+.progress-fill{height:100%;background:linear-gradient(90deg,#00E5FF,#76B900);border-radius:3px;transition:width 0.5s ease;}
+.tabs{display:flex;margin-top:16px;}
+.tab-btn{background:none;border:none;border-bottom:2px solid transparent;padding:8px 16px;font-size:11px;letter-spacing:1px;color:#4a4a6a;text-transform:uppercase;font-family:inherit;cursor:pointer;transition:all 0.2s;}
+.tab-btn.active{color:#00E5FF;border-bottom-color:#00E5FF;}
+.content{max-width:600px;margin:0 auto;padding:20px;}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:18px;}
+.stat-card{background:#0f0f1e;border:1px solid #1a1a2e;border-radius:10px;padding:12px 10px;box-shadow:0 0 20px rgba(0,229,255,0.05);}
+.stat-label{font-size:9px;color:#4a4a6a;letter-spacing:1.5px;margin-bottom:4px;}
+.stat-value{font-size:15px;font-weight:500;color:#fff;}
+.stat-sub{font-size:9px;color:#2a2a4a;margin-top:2px;}
+.card{background:#0f0f1e;border:1px solid #1a1a2e;border-radius:12px;padding:16px;margin-bottom:16px;}
+.card-title{font-size:10px;color:#4a4a6a;letter-spacing:1.5px;margin-bottom:12px;}
+.chart-wrap{width:100%;overflow:hidden;}
+svg text{font-family:'DM Mono',monospace;}
+.milestone-row{display:flex;align-items:center;justify-content:space-between;padding:9px 0;border-bottom:1px solid #0d0d1a;}
+.milestone-dot{width:8px;height:8px;border-radius:50%;margin-right:10px;flex-shrink:0;}
+.milestone-amount{font-size:13px;}
+.milestone-date{font-size:11px;text-align:right;}
+.milestone-week{font-size:9px;color:#2a2a4a;text-align:right;}
+/* Schedule */
+.schedule-hint{font-size:11px;color:#4a4a6a;margin-bottom:14px;letter-spacing:1px;}
+.schedule-list{background:#0f0f1e;border:1px solid #1a1a2e;border-radius:12px;overflow:hidden;}
+.schedule-header{display:grid;grid-template-columns:32px 1fr 72px 72px;gap:6px;padding:10px 14px;background:#0d0d1a;font-size:9px;color:#2a2a4a;letter-spacing:1.5px;}
+.schedule-body{max-height:480px;overflow-y:auto;}
+.week-row{display:grid;grid-template-columns:32px 1fr 72px 72px;gap:6px;padding:9px 14px;cursor:pointer;border-left:2px solid transparent;border-bottom:1px solid #0d0d1a;transition:background 0.15s;}
+.week-row:hover{background:rgba(255,255,255,0.03);}
+.week-row.current{background:rgba(0,229,255,0.04);border-left-color:#00E5FF;}
+.check-box{width:16px;height:16px;border-radius:4px;border:1.5px solid #2a2a4a;display:flex;align-items:center;justify-content:center;font-size:10px;transition:all 0.2s;flex-shrink:0;}
+.check-box.checked{background:#76B900;border-color:#76B900;color:#fff;}
+.week-date{font-size:12px;}
+.week-num{font-size:9px;color:#2a2a4a;}
+.now-badge{font-size:8px;color:#00E5FF;margin-left:6px;letter-spacing:1px;}
+.week-invested{text-align:right;font-size:11px;color:#4a4a6a;}
+.week-proj{text-align:right;font-size:11px;color:#2a2a4a;}
+.week-proj.checked{color:#76B900;}
+/* Allocation */
+.alloc-card{border-radius:12px;padding:16px 18px;margin-bottom:12px;}
+.alloc-ticker{font-family:'Syne',sans-serif;font-size:20px;font-weight:800;}
+.alloc-desc{font-size:10px;color:#4a4a6a;margin-top:2px;}
+.alloc-amount{font-size:20px;font-weight:500;color:#fff;}
+.alloc-pct{font-size:10px;color:#4a4a6a;}
+.alloc-bar-bg{height:4px;background:#1a1a2e;border-radius:2px;overflow:hidden;margin-top:10px;}
+.alloc-bar-fill{height:100%;border-radius:2px;}
+.rule-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:10px;}
+.rule-icon{font-size:14px;flex-shrink:0;}
+.rule-text{font-size:12px;color:#8a8aaa;line-height:1.5;}
+.risk-box{background:#1a0a0a;border:1px solid #3a1a1a;border-radius:12px;padding:14px 18px;margin-top:12px;}
+.risk-title{font-size:10px;color:#6a2a2a;letter-spacing:1.5px;margin-bottom:8px;}
+.risk-text{font-size:11px;color:#6a4a4a;line-height:1.6;}
+.tab-content{display:none;}
+.tab-content.active{display:block;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="max-width:600px;margin:0 auto;">
+    <div class="header-top">
+      <div>
+        <div class="title">$100K MISSION</div>
+        <div class="subtitle">$500 · EVERY MONDAY · DCA</div>
+      </div>
+      <div>
+        <div class="target-label">TARGET DATE</div>
+        <div class="target-date" id="targetDate">—</div>
+      </div>
+    </div>
+    <div class="progress-labels">
+      <span id="progressValue">$0 projected</span>
+      <span id="progressPct">0% to $100K</span>
+    </div>
+    <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+    <div class="tabs">
+      <button class="tab-btn active" onclick="showTab('dashboard')">Dashboard</button>
+      <button class="tab-btn" onclick="showTab('schedule')">Schedule</button>
+      <button class="tab-btn" onclick="showTab('allocation')">Allocation</button>
+      <button class="tab-btn" onclick="showTab('assets')">Assets</button>
+    </div>
+  </div>
+</div>
+
+<div class="content">
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="tab-content active">
+    <div class="stats-grid">
+      <div class="stat-card"><div class="stat-label">INVESTED</div><div class="stat-value" id="statInvested">$0</div><div class="stat-sub" id="statWeeks">0 weeks</div></div>
+      <div class="stat-card"><div class="stat-label">PROJ. VALUE</div><div class="stat-value" id="statProj">$0</div><div class="stat-sub">w/ returns</div></div>
+      <div class="stat-card"><div class="stat-label">GAINS</div><div class="stat-value" id="statGains">$0</div><div class="stat-sub">estimated</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">PROJECTED GROWTH CURVE</div>
+      <div class="chart-wrap">
+        <svg id="chart" viewBox="0 0 300 130" style="width:100%;overflow:visible;"></svg>
+      </div>
+      <div style="display:flex;justify-content:space-between;font-size:9px;color:#2a2a4a;margin-top:4px;">
+        <span>Now</span><span>Year 1</span><span>Year 2</span><span>Year 3</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">MILESTONES</div>
+      <div id="milestones"></div>
+    </div>
+  </div>
+
+  <!-- SCHEDULE -->
+  <div id="tab-schedule" class="tab-content">
+    <div class="schedule-hint">TAP A WEEK TO MARK AS INVESTED</div>
+    <div class="schedule-list">
+      <div class="schedule-header">
+        <span></span><span>DATE</span><span style="text-align:right">INVESTED</span><span style="text-align:right">PROJ. VAL</span>
+      </div>
+      <div class="schedule-body" id="scheduleBody"></div>
+    </div>
+  </div>
+
+  <!-- ALLOCATION -->
+  <div id="tab-allocation" class="tab-content">
+    <div style="font-size:11px;color:#4a4a6a;margin-bottom:14px;letter-spacing:1px;">WEEKLY $500 SPLIT</div>
+
+    <div class="alloc-card" style="background:#0f0f1e;border:1px solid rgba(0,229,255,0.13);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div><div class="alloc-ticker" style="color:#00E5FF;">SMH</div><div class="alloc-desc">Semiconductors / AI</div></div>
+        <div style="text-align:right;"><div class="alloc-amount">$250</div><div class="alloc-pct">50% / week</div></div>
+      </div>
+      <div class="alloc-bar-bg"><div class="alloc-bar-fill" style="width:50%;background:#00E5FF;"></div></div>
+    </div>
+
+    <div class="alloc-card" style="background:#0f0f1e;border:1px solid rgba(255,107,53,0.13);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div><div class="alloc-ticker" style="color:#FF6B35;">ASTS</div><div class="alloc-desc">Space / Satellite Connectivity</div></div>
+        <div style="text-align:right;"><div class="alloc-amount">$150</div><div class="alloc-pct">30% / week</div></div>
+      </div>
+      <div class="alloc-bar-bg"><div class="alloc-bar-fill" style="width:30%;background:#FF6B35;"></div></div>
+    </div>
+
+    <div class="alloc-card" style="background:#0f0f1e;border:1px solid rgba(118,185,0,0.13);">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div><div class="alloc-ticker" style="color:#76B900;">FSOL</div><div class="alloc-desc">Solana / Crypto Exposure</div></div>
+        <div style="text-align:right;"><div class="alloc-amount">$100</div><div class="alloc-pct">20% / week</div></div>
+      </div>
+      <div class="alloc-bar-bg"><div class="alloc-bar-fill" style="width:20%;background:#76B900;"></div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title">STRATEGY RULES</div>
+      <div class="rule-row"><span class="rule-icon">🗓</span><span class="rule-text">Invest every Monday, rain or shine</span></div>
+      <div class="rule-row"><span class="rule-icon">📉</span><span class="rule-text">If market drops 10%+, add extra from savings</span></div>
+      <div class="rule-row"><span class="rule-icon">🔄</span><span class="rule-text">Reinvest all dividends automatically</span></div>
+      <div class="rule-row"><span class="rule-icon">🚫</span><span class="rule-text">Never sell during a red week</span></div>
+      <div class="rule-row"><span class="rule-icon">📊</span><span class="rule-text">Review allocation every 6 months</span></div>
+    </div>
+
+    <div class="risk-box">
+      <div class="risk-title">⚠ RISK REMINDER</div>
+      <div class="risk-text">ASTS and FSOL are highly volatile assets. This is an aggressive portfolio. Past returns do not guarantee future results. Not financial advice.</div>
+    </div>
+  </div>
+
+  <!-- ASSETS TAB -->
+  <div id="tab-assets" class="tab-content">
+    <div style="font-size:11px;color:#4a4a6a;margin-bottom:14px;letter-spacing:1px;">TOTAL INVESTED PER ASSET</div>
+    <div class="card" style="border:1px solid rgba(0,229,255,0.13);margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#00E5FF;">SMH</div><div style="font-size:10px;color:#4a4a6a;">Semiconductors / AI · $250/wk</div></div>
+        <div style="text-align:right;"><div style="font-size:18px;color:#fff;" id="smh-total">$0</div><div style="font-size:10px;color:#4a4a6a;" id="smh-weeks">0 weeks</div></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:8px 10px;background:#0a0a1a;border-radius:8px;">
+        <div style="font-size:9px;color:#4a4a6a;letter-spacing:1px;">LIVE PRICE</div>
+        <div id="smh-price"><span style="font-size:10px;color:#4a4a6a;">loading...</span></div>
+      </div>
+      <div style="height:5px;background:#1a1a2e;border-radius:3px;overflow:hidden;margin-bottom:10px;"><div id="smh-bar" style="height:100%;background:#00E5FF;border-radius:3px;width:0%;transition:width 0.5s;"></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <div style="background:#0a0a1a;border-radius:8px;padding:8px;"><div style="font-size:9px;color:#4a4a6a;margin-bottom:3px;">CONTRIBUTED</div><div style="font-size:12px;color:#fff;" id="smh-contributed">$0</div></div>
+        <div style="background:#0a0a1a;border-radius:8px;padding:8px;"><div style="font-size:9px;color:#4a4a6a;margin-bottom:3px;">PROJ. VALUE</div><div style="font-size:12px;color:#00E5FF;" id="smh-proj">$0</div></div>
+        <div style="background:#0a0a1a;border-radius:8px;padding:8px;"><div style="font-size:9px;color:#4a4a6a;margin-bottom:3px;">GAIN</div><div style="font-size:12px;color:#76B900;" id="smh-gain">$0</div></div>
+      </div>
+    </div>
+    <div class="card" style="border:1px solid rgba(255,107,53,0.13);margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#FF6B35;">ASTS</div><div style="font-size:10px;color:#4a4a6a;">Space / Satellite · $150/wk</div></div>
+        <div style="text-align:right;"><div style="font-size:18px;color:#fff;" id="asts-total">$0</div><div style="font-size:10px;color:#4a4a6a;" id="asts-weeks">0 weeks</div></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:8px 10px;background:#0a0a1a;border-radius:8px;">
+        <div style="font-size:9px;color:#4a4a6a;letter-spacing:1px;">LIVE PRICE</div>
+        <div id="asts-price"><span style="font-size:10px;color:#4a4a6a;">loading...</span></div>
+      </div>
+      <div style="height:5px;background:#1a1a2e;border-radius:3px;overflow:hidden;margin-bottom:10px;"><div id="asts-bar" style="height:100%;background:#FF6B35;border-radius:3px;width:0%;transition:width 0.5s;"></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <div style="background:#0a0a1a;border-radius:8px;padding:8px;"><div style="font-size:9px;color:#4a4a6a;margin-bottom:3px;">CONTRIBUTED</div><div style="font-size:12px;color:#fff;" id="asts-contributed">$0</div></div>
+        <div style="background:#0a0a1a;border-radius:8px;padding:8px;"><div style="font-size:9px;color:#4a4a6a;margin-bottom:3px;">PROJ. VALUE</div><div style="font-size:12px;color:#FF6B35;" id="asts-proj">$0</div></div>
+        <div style="background:#0a0a1a;border-radius:8px;padding:8px;"><div style="font-size:9px;color:#4a4a6a;margin-bottom:3px;">GAIN</div><div style="font-size:12px;color:#76B900;" id="asts-gain">$0</div></div>
+      </div>
+    </div>
+    <div class="card" style="border:1px solid rgba(118,185,0,0.13);margin-bottom:14px;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <div><div style="font-family:'Syne',sans-serif;font-size:18px;font-weight:800;color:#76B900;">FSOL</div><div style="font-size:10px;color:#4a4a6a;">Solana / Crypto · $100/wk</div></div>
+        <div style="text-align:right;"><div style="font-size:18px;color:#fff;" id="fsol-total">$0</div><div style="font-size:10px;color:#4a4a6a;" id="fsol-weeks">0 weeks</div></div>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;padding:8px 10px;background:#0a0a1a;border-radius:8px;">
+        <div style="font-size:9px;color:#4a4a6a;letter-spacing:1px;">LIVE PRICE</div>
+        <div id="fsol-price"><span style="font-size:10px;color:#4a4a6a;">loading...</span></div>
+      </div>
+      <div style="height:5px;background:#1a1a2e;border-radius:3px;overflow:hidden;margin-bottom:10px;"><div id="fsol-bar" style="height:100%;background:#76B900;border-radius:3px;width:0%;transition:width 0.5s;"></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+        <div style="background:#0a0a1a;border-radius:8px;padding:8px;"><div style="font-size:9px;color:#4a4a6a;margin-bottom:3px;">CONTRIBUTED</div><div style="font-size:12px;color:#fff;" id="fsol-contributed">$0</div></div>
+        <div style="background:#0a0a1a;border-radius:8px;padding:8px;"><div style="font-size:9px;color:#4a4a6a;margin-bottom:3px;">PROJ. VALUE</div><div style="font-size:12px;color:#76B900;" id="fsol-proj">$0</div></div>
+        <div style="background:#0a0a1a;border-radius:8px;padding:8px;"><div style="font-size:9px;color:#4a4a6a;margin-bottom:3px;">GAIN</div><div style="font-size:12px;color:#76B900;" id="fsol-gain">$0</div></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">PORTFOLIO SPLIT (CONTRIBUTED)</div>
+      <div style="display:flex;align-items:center;gap:16px;">
+        <svg id="donut" viewBox="0 0 80 80" style="width:90px;height:90px;flex-shrink:0;"></svg>
+        <div style="flex:1;" id="donut-legend"></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+const WEEKLY = 500;
+const ANNUAL = 0.37;
+const WEEKLY_RATE = Math.pow(1 + ANNUAL, 1/52) - 1;
+const TOTAL_WEEKS = 156;
+const TARGET = 100000;
+const MILESTONES_LIST = [10000,25000,50000,75000,100000];
+
+// Build projection
+const projection = [];
+let portfolio = 0;
+for(let i=0;i<TOTAL_WEEKS;i++){
+  portfolio = portfolio*(1+WEEKLY_RATE)+WEEKLY;
+  projection.push({week:i+1,portfolio:Math.round(portfolio),contributed:(i+1)*WEEKLY,gains:Math.round(portfolio-(i+1)*WEEKLY)});
+}
+
+// Build Mondays starting from next/current Monday
+function getMondays(count){
+  const mondays=[];
+  const d=new Date();
+  const day=d.getDay();
+  const diff=day===1?0:(8-day)%7;
+  d.setDate(d.getDate()-((day===1?0:day-1)));// go to last Monday
+  // Actually start from May 26 2025 or nearest future Monday
+  const start=new Date();
+  const sd=start.getDay();
+  const toMon=sd===1?0:(8-sd)%7||7;
+  start.setDate(start.getDate()- (sd===0?6:sd-1)); // last Monday
+  for(let i=0;i<count;i++){
+    const nd=new Date(start);
+    nd.setDate(start.getDate()+i*7);
+    mondays.push(nd);
+  }
+  return mondays;
+}
+const mondays=getMondays(TOTAL_WEEKS);
+
+// Current week index (0-based)
+const now=new Date();
+const firstMonday=mondays[0];
+let currentWeek=Math.floor((now-firstMonday)/(7*24*3600*1000));
+currentWeek=Math.max(0,Math.min(currentWeek,TOTAL_WEEKS-1));
+
+// Checked weeks from localStorage
+let checked=[];
+try{checked=JSON.parse(localStorage.getItem('dca_checked')||'[]');}catch{}
+
+function save(){try{localStorage.setItem('dca_checked',JSON.stringify(checked));}catch{}}
+
+function fmt(n){if(n===undefined||n===null)return'—';return n>=1000?'$'+(n/1000).toFixed(1)+'K':'$'+n;}
+function fmtFull(n){return'$'+Math.round(n).toLocaleString();}
+function fmtDate(d){return d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});}
+
+function getProjValue(){
+  const idx=Math.max(checked.length-1,0);
+  return projection[idx]?.portfolio||0;
+}
+
+function updateHeader(){
+  const pv=getProjValue();
+  const invested=checked.length*WEEKLY;
+  const pct=Math.min((pv/TARGET)*100,100);
+  document.getElementById('progressValue').textContent=fmt(pv)+' projected';
+  document.getElementById('progressPct').textContent=pct.toFixed(1)+'% to $100K';
+  document.getElementById('progressFill').style.width=pct+'%';
+  const tw=projection.findIndex(p=>p.portfolio>=TARGET);
+  document.getElementById('targetDate').textContent=tw>=0?fmtDate(mondays[tw]):'—';
+  // Stats
+  document.getElementById('statInvested').textContent=fmtFull(invested);
+  document.getElementById('statWeeks').textContent=checked.length+' weeks';
+  document.getElementById('statProj').textContent=fmt(pv);
+  document.getElementById('statGains').textContent=fmt(Math.max(pv-invested,0));
+}
+
+function buildChart(){
+  const svg=document.getElementById('chart');
+  const W=300,H=110;
+  const pts=projection.filter((_,i)=>i%4===0);
+  const maxV=Math.max(...pts.map(p=>p.portfolio));
+  const toX=i=>(i/(pts.length-1))*W;
+  const toY=v=>H-(v/maxV)*H;
+  const line=pts.map((p,i)=>`${i===0?'M':'L'} ${toX(i)} ${toY(p.portfolio)}`).join(' ');
+  const area=`${line} L ${toX(pts.length-1)} ${H} L 0 ${H} Z`;
+  const tw=projection.findIndex(p=>p.portfolio>=TARGET);
+  const twIdx=pts.findIndex(p=>p.week>=tw+1);
+  const tx=twIdx>=0?toX(twIdx):null;
+
+  svg.innerHTML=`
+    <defs>
+      <linearGradient id="ag" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" stop-color="#00E5FF" stop-opacity="0.2"/>
+        <stop offset="100%" stop-color="#00E5FF" stop-opacity="0"/>
+      </linearGradient>
+    </defs>
+    <path d="${area}" fill="url(#ag)"/>
+    <path d="${line}" fill="none" stroke="#00E5FF" stroke-width="1.2"/>
+    ${tx!==null?`<line x1="${tx}" y1="0" x2="${tx}" y2="${H}" stroke="#FF6B35" stroke-width="0.8" stroke-dasharray="3,2"/>
+    <text x="${tx+2}" y="10" font-size="5" fill="#FF6B35">$100K</text>`:''}
+    <text x="2" y="${H-2}" font-size="4" fill="#2a2a4a">$0</text>
+    <text x="2" y="${toY(50000)+4}" font-size="4" fill="#2a2a4a">$50K</text>
+    <text x="2" y="${toY(100000)+4}" font-size="4" fill="#2a2a4a">$100K</text>
+  `;
+}
+
+function buildMilestones(){
+  const pv=getProjValue();
+  const el=document.getElementById('milestones');
+  el.innerHTML=MILESTONES_LIST.map(m=>{
+    const wk=projection.findIndex(p=>p.portfolio>=m);
+    const date=mondays[wk];
+    const reached=pv>=m;
+    return `<div class="milestone-row">
+      <div style="display:flex;align-items:center;">
+        <div class="milestone-dot" style="background:${reached?'#76B900':'#1a1a2e'};border:2px solid ${reached?'#76B900':'#2a2a4a'};"></div>
+        <span class="milestone-amount" style="color:${reached?'#fff':'#4a4a6a'}">$${m.toLocaleString()}</span>
+      </div>
+      <div>
+        <div class="milestone-date" style="color:${reached?'#76B900':'#00E5FF'}">${reached?'✓ Reached':fmtDate(date)}</div>
+        <div class="milestone-week">Week ${wk+1}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function buildSchedule(){
+  const body=document.getElementById('scheduleBody');
+  body.innerHTML=mondays.slice(0,80).map((d,i)=>{
+    const isCurrent=i===currentWeek;
+    const isChecked=checked.includes(i);
+    const data=projection[i];
+    return `<div class="week-row${isCurrent?' current':''}" onclick="toggleWeek(${i})">
+      <div class="check-box${isChecked?' checked':''}" id="cb${i}">${isChecked?'✓':''}</div>
+      <div>
+        <div class="week-date" style="color:${isChecked?'#fff':isCurrent?'#00E5FF':'#6a6a8a'}">${fmtDate(d)}${isCurrent?'<span class="now-badge">← NOW</span>':''}</div>
+        <div class="week-num">Week ${i+1}</div>
+      </div>
+      <div class="week-invested">$${((i+1)*500).toLocaleString()}</div>
+      <div class="week-proj${isChecked?' checked':''}" id="wp${i}">${fmt(data?.portfolio)}</div>
+    </div>`;
+  }).join('');
+}
+
+function toggleWeek(i){
+  if(checked.includes(i)){checked=checked.filter(w=>w!==i);}
+  else{checked=[...checked,i];}
+  save();
+  // Update row
+  const cb=document.getElementById('cb'+i);
+  const wp=document.getElementById('wp'+i);
+  const isChecked=checked.includes(i);
+  cb.className='check-box'+(isChecked?' checked':'');
+  cb.textContent=isChecked?'✓':'';
+  if(wp){wp.className='week-proj'+(isChecked?' checked':'');}
+  updateHeader();
+  buildMilestones();
+}
+
+// Asset config
+const ASSETS = [
+  {id:'smh', ticker:'SMH',  weekly:250, pct:0.50, color:'#00E5FF', annual:0.37},
+  {id:'asts',ticker:'ASTS', weekly:150, pct:0.30, color:'#FF6B35', annual:0.50},
+  {id:'fsol',ticker:'FSOL', weekly:100, pct:0.20, color:'#76B900', annual:0.45},
+];
+
+function buildAssets(){
+  const weeks = checked.length;
+  ASSETS.forEach(a=>{
+    const contributed = weeks * a.weekly;
+    const rate = Math.pow(1+a.annual, 1/52)-1;
+    let pv = 0;
+    for(let i=0;i<weeks;i++) pv = pv*(1+rate)+a.weekly;
+    pv = Math.round(pv);
+    const gain = Math.max(pv - contributed, 0);
+    const maxContrib = 156 * a.weekly;
+    const barPct = maxContrib > 0 ? Math.min((contributed/maxContrib)*100,100) : 0;
+    document.getElementById(a.id+'-total').textContent = '$'+contributed.toLocaleString();
+    document.getElementById(a.id+'-weeks').textContent = weeks+' weeks';
+    document.getElementById(a.id+'-bar').style.width = barPct+'%';
+    document.getElementById(a.id+'-contributed').textContent = '$'+contributed.toLocaleString();
+    document.getElementById(a.id+'-proj').textContent = pv>=1000?'$'+(pv/1000).toFixed(1)+'K':'$'+pv;
+    document.getElementById(a.id+'-gain').textContent = gain>=1000?'$'+(gain/1000).toFixed(1)+'K':'$'+gain;
+  });
+  buildDonut();
+}
+
+function buildDonut(){
+  const weeks = checked.length;
+  const totals = ASSETS.map(a=>weeks*a.weekly);
+  const grand = totals.reduce((s,v)=>s+v,0)||1;
+  const cx=40,cy=40,r=30,stroke=12;
+  let offset=0;
+  const circ=2*Math.PI*r;
+  let paths='';
+  ASSETS.forEach((a,i)=>{
+    const pct=totals[i]/grand;
+    const dash=pct*circ;
+    const gap=circ-dash;
+    paths+=`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${a.color}" stroke-width="${stroke}"
+      stroke-dasharray="${dash} ${gap}" stroke-dashoffset="${-offset*circ}" opacity="0.85"/>`;
+    offset+=pct;
+  });
+  document.getElementById('donut').innerHTML=`<g transform="rotate(-90 ${cx} ${cy})">${paths}</g>
+    <text x="${cx}" y="${cy+4}" text-anchor="middle" font-size="8" fill="#fff" font-family="DM Mono,monospace">$${(grand/1000).toFixed(1)}K</text>`;
+
+  const legendEl=document.getElementById('donut-legend');
+  legendEl.innerHTML=ASSETS.map((a,i)=>{
+    const pct=grand>0?((totals[i]/grand)*100).toFixed(1):0;
+    return `<div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+      <div style="width:10px;height:10px;border-radius:2px;background:${a.color};flex-shrink:0;"></div>
+      <div>
+        <div style="font-size:12px;color:#fff;">${a.ticker} <span style="color:${a.color}">${pct}%</span></div>
+        <div style="font-size:10px;color:#4a4a6a;">$${totals[i].toLocaleString()}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Live prices via Yahoo Finance proxy
+const PRICE_IDS = {SMH:'smh-price', ASTS:'asts-price', FSOL:'fsol-price'};
+
+async function fetchPrice(ticker, elId){
+  const el=document.getElementById(elId);
+  if(!el) return;
+  try{
+    const res = await fetch(`https://query1.finance.yahoo.com/v8/finance/chart/${ticker}?interval=1d&range=1d`);
+    const data = await res.json();
+    const price = data?.chart?.result?.[0]?.meta?.regularMarketPrice;
+    const prev  = data?.chart?.result?.[0]?.meta?.chartPreviousClose;
+    if(price){
+      const change = prev ? ((price-prev)/prev*100) : 0;
+      const color  = change>=0?'#76B900':'#ff4444';
+      const sign   = change>=0?'+':'';
+      el.innerHTML=`<span style="font-size:16px;color:#fff;font-weight:500;">$${price.toFixed(2)}</span>
+        <span style="font-size:11px;color:${color};margin-left:6px;">${sign}${change.toFixed(2)}%</span>
+        <span style="font-size:9px;color:#4a4a6a;margin-left:4px;">today</span>`;
+    }
+  }catch(e){
+    el.innerHTML='<span style="font-size:10px;color:#4a4a6a;">price unavailable</span>';
+  }
+}
+
+function loadLivePrices(){
+  ['SMH','ASTS','FSOL'].forEach(t=>fetchPrice(t, t.toLowerCase()+'-price'));
+}
+
+function showTab(name){
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+name).classList.add('active');
+  event.target.classList.add('active');
+  if(name==='assets'){ buildAssets(); loadLivePrices(); }
+}
+
+// Init
+updateHeader();
+buildChart();
+buildMilestones();
+buildSchedule();
+buildAssets();
+</script>
+</body>
+</html>
